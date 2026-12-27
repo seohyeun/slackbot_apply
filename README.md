@@ -12,9 +12,15 @@ flowchart LR
     D --> E[(runs.csv<br>실행 기록)]
     D -->|문제 있음| F[슬랙 알림]
     B -->|👀 ⭐ ✅ 반응| A
+    G[@applybot 질문] --> H[qa_bot.py<br>SQL로 조회해 답변]
+    B --> H
 ```
 
 공고 수집과 적합도 평가는 Claude가 하고, 저장과 점검은 Python 코드가 해요.
+
+## 질의응답
+
+슬랙에서 `@applybot 이번 주에 마감되는 공고 알려줘`처럼 물으면, Claude가 공고 표를 SQL로 조회해 답해요. 원리와 설치 방법은 [질의응답 문서](docs/qa-bot.md)에 있어요.
 
 ## 운영 체계
 
@@ -78,7 +84,7 @@ flowchart LR
 
 ## 실행 방법
 
-Python 3.11 이상이면 추가 설치 없이 돌아가요. [`queries.sql`](queries.sql)의 SQL을 SQLite로 실행해요.
+Python 3.11 이상이면 추가 설치 없이 돌아가요. 질의응답 봇만 `requirements.txt`가 필요하고, 설치하지 않으면 그 테스트는 건너뛰어요. [`queries.sql`](queries.sql)의 SQL을 SQLite로 실행해요.
 
 ```bash
 python3 run_queries.py                    # 분석
