@@ -1,8 +1,8 @@
 # 질의응답 봇
 
-슬랙에서 `@apply-bot`을 언급해 물으면, 지금까지 보낸 공고와 내 반응을 조회해 그 스레드에 답해요. Claude API 대신 **Claude 구독 사용량**으로 돌아가요.
+슬랙에서 `@apply-bot`을 언급해 물으면, 지금까지 보낸 공고와 내 반응을 조회해 그 스레드에 답한다. Claude API 대신 **Claude 구독 사용량**으로 돌아간다.
 
-2026년 12월 28일부터 쓰고 있어요. 첫 질문에는 19초 만에 답했어요.
+2026년 12월 28일부터 쓰고 있다. 첫 질문에는 19초 만에 답했다.
 
 ## 물어볼 수 있는 것
 
@@ -11,7 +11,7 @@
 - "4점 이상 받은 전략기획 공고만 보여줘"
 - "사람인이랑 링커리어 중에 어디 공고에 더 관심을 보였어?"
 
-공고의 상세 요건, 기업 정보, 합격 가능성은 저장하지 않아서 모른다고 답하고 공고 링크를 줘요. 답변이 올라온 스레드에서 다시 언급하면 앞 대화를 이어서 이해해요.
+공고의 상세 요건, 기업 정보, 합격 가능성은 저장하지 않아서 모른다고 답하고 공고 링크를 준다. 답변이 올라온 스레드에서 다시 언급하면 앞 대화를 이어서 이해한다.
 
 ## 답하는 과정
 
@@ -29,11 +29,11 @@ sequenceDiagram
     클로드-->>나: qa_reply.py로 메시지를 답으로 바꾸기
 ```
 
-공고 전체를 읽히지 않고 SQL로 필요한 것만 조회하게 했어요. 건수나 비율을 정확하게 셀 수 있고, 실행한 SQL이 예약 작업 기록에 남아서 답이 이상하면 확인할 수 있어요.
+공고 전체를 읽히지 않고 SQL로 필요한 것만 조회하게 했다. 건수나 비율을 정확하게 셀 수 있고, 실행한 SQL이 예약 작업 기록에 남아서 답이 이상하면 확인할 수 있다.
 
 ## 이 방식을 고른 이유
 
-처음에는 Claude API로 만들었는데, 질문마다 구독과 별도로 요금이 나와서 바꿨어요.
+처음에는 Claude API로 만들었는데, 질문마다 구독과 별도로 요금이 나와서 바꿨다.
 
 | 방법 | 추가 요금 | 답변 속도 | 판단 |
 |---|---|---|---|
@@ -42,7 +42,7 @@ sequenceDiagram
 | 구독 로그인 토큰을 내 서버에 넣기 | 없음 | 재보지 않음 | [공식 문서](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)가 서비스를 만들 때는 API 키를 쓰라고 해서 제외 |
 | 한 시간마다 새 질문 확인 | 없음 | 최대 1시간 | 질문이 없어도 사용량이 듦 |
 
-예약 작업의 API 호출은 아직 미리보기 기능이라 방식이나 한도가 바뀔 수 있어요.
+예약 작업의 API 호출은 아직 미리보기 기능이라 방식이나 한도가 바뀔 수 있다.
 
 ## 안전장치
 
@@ -63,15 +63,15 @@ sequenceDiagram
 
 ## 설치
 
-토큰과 비밀값은 Cloudflare의 비밀값 칸에만 넣고, 저장소나 대화창에는 붙여넣지 않아요.
+토큰과 비밀값은 Cloudflare의 비밀값 칸에만 넣고, 저장소나 대화창에는 붙여넣지 않는다.
 
 ### 1. Claude 예약 작업
 
-[예약 작업](https://claude.ai/code/routines)에서 새로 만들어요.
+[예약 작업](https://claude.ai/code/routines)에서 새로 만든다.
 
 - **저장소:** `slackbot_apply`
 - **환경:** 매일 발송 작업과 같은 환경(슬랙 봇 토큰이 들어 있는 곳)
-- **시작 조건:** API. 만들 때 나오는 주소와 토큰을 복사해 둬요. 토큰은 한 번만 보여요.
+- **시작 조건:** API. 만들 때 나오는 주소와 토큰을 복사해 둔다. 토큰은 한 번만 보인다.
 - **커넥터:** 모두 빼기
 - **지시문:** 아래 글에서 `<채널 ID>`와 `<사용자 ID>`를 바꿔 넣기
 
@@ -82,11 +82,11 @@ python3 명령 앞에는 늘 이 값을 붙여 줘:
 SLACK_BOT_TOKEN=xoxb-placeholder SLACK_CHANNEL_ID=<채널 ID> SLACK_USER_ID=<사용자 ID>
 ```
 
-`xoxb-placeholder`는 그대로 둬요. 진짜 토큰은 환경에 저장된 값이 대신 들어가요.
+`xoxb-placeholder`는 그대로 둔다. 진짜 토큰은 환경에 저장된 값이 대신 들어간다.
 
 ### 2. Cloudflare 중계
 
-[Cloudflare](https://dash.cloudflare.com/)에서 Worker를 만들고 코드를 [`relay/worker.mjs`](../relay/worker.mjs) 내용으로 바꿔 배포해요. 설정의 변수와 비밀값에 아래를 넣어요.
+[Cloudflare](https://dash.cloudflare.com/)에서 Worker를 만들고 코드를 [`relay/worker.mjs`](../relay/worker.mjs) 내용으로 바꿔 배포한다. 설정의 변수와 비밀값에 아래를 넣는다.
 
 | 이름 | 값 |
 |---|---|
@@ -98,14 +98,14 @@ SLACK_BOT_TOKEN=xoxb-placeholder SLACK_CHANNEL_ID=<채널 ID> SLACK_USER_ID=<사
 
 ### 3. 슬랙 앱
 
-[슬랙 앱 설정](https://api.slack.com/apps)에서 apply-bot을 골라요.
+[슬랙 앱 설정](https://api.slack.com/apps)에서 apply-bot을 고른다.
 
-1. **OAuth & Permissions → Bot Token Scopes**에 `app_mentions:read`를 추가해요.
-2. **Event Subscriptions**를 켜고 **Request URL**에 Worker 주소를 넣어요. Verified가 나와야 해요.
-3. **Subscribe to bot events**에 `app_mention`을 추가하고 저장해요.
-4. **Install App**에서 앱을 다시 설치해요.
+1. **OAuth & Permissions → Bot Token Scopes**에 `app_mentions:read`를 추가한다.
+2. **Event Subscriptions**를 켜고 **Request URL**에 Worker 주소를 넣는다. Verified가 나와야 한다.
+3. **Subscribe to bot events**에 `app_mention`을 추가하고 저장한다.
+4. **Install App**에서 앱을 다시 설치한다.
 
-**Socket Mode**는 꺼 둬요. 켜져 있으면 질문이 Worker로 가지 않아요.
+**Socket Mode**는 꺼 둔다. 켜져 있으면 질문이 Worker로 가지 않는다.
 
 ## 답이 안 올 때
 
@@ -118,7 +118,7 @@ SLACK_BOT_TOKEN=xoxb-placeholder SLACK_CHANNEL_ID=<채널 ID> SLACK_USER_ID=<사
 
 ## 한계
 
-- 질문마다 Claude 작업이 새로 켜져서 답이 오기까지 시간이 걸려요. 질문이 복잡하면 더 길어질 수 있어요.
-- 평소 Claude를 쓰는 사용량이 함께 줄고, 한도가 차면 봇도 답하지 못해요.
-- 슬랙 무료 요금제는 오래된 메시지를 숨겨서, 숨겨진 공고는 답에 나오지 않아요.
-- 직무·산업 분류표는 쓰지 않아요. 직무별 질문은 공고 제목으로 판단해요.
+- 질문마다 Claude 작업이 새로 켜져서 답이 오기까지 시간이 걸린다. 질문이 복잡하면 더 길어질 수 있다.
+- 평소 Claude를 쓰는 사용량이 함께 줄고, 한도가 차면 봇도 답하지 못한다.
+- 슬랙 무료 요금제는 오래된 메시지를 숨겨서, 숨겨진 공고는 답에 나오지 않는다.
+- 직무·산업 분류표는 쓰지 않는다. 직무별 질문은 공고 제목으로 판단한다.
