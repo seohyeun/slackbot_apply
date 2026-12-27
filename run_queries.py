@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 db = sqlite3.connect(":memory:")
-for name in ("postings", "reactions", "labels"):
+for name in ("postings", "reactions", "labels", "days"):
     with (HERE / "data" / f"{name}.csv").open(encoding="utf-8-sig", newline="") as file:
         header, *rows = csv.reader(file)
     db.execute(f"CREATE TABLE {name} ({', '.join(f'{column} TEXT' for column in header)})")

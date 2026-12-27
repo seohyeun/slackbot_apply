@@ -32,3 +32,4 @@ write("postings.csv", ["posting_id", "source", "first_sent_at", "is_card", "fit_
 write("reactions.csv", ["posting_id", "reaction", "first_seen_at", "removed_at"],
       sorted(renumber(read("reactions.csv")), key=lambda row: row["posting_id"]))
 write("labels.csv", ["posting_id", "job_category", "industry"], renumber(read("labels.csv")))
+write("days.csv", ["sent_date", "checked"], read("days.csv"))
