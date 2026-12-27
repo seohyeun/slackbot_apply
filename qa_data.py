@@ -1,17 +1,17 @@
-"""슬랙에 쌓인 공고를 질문에 답할 수 있는 SQLite 표로 바꾼다."""
+"""슬랙에 쌓인 공고를 질문에 답할 수 있는 SQLite 표로 바꿔 조회한다.
+
+python3 qa_data.py --schema                 표 구조
+python3 qa_data.py "SELECT ..." ["SELECT ..."]   조회
+"""
 
 import re
 import sqlite3
-import threading
-import time
-from datetime import date, datetime, timedelta
+import sys
+from datetime import date, timedelta
 
 from collect import DAY_TITLE, update_days, update_postings, update_reactions
-from slack_api import KST, fetch_pages
+from slack_api import fetch_pages
 
-REFRESH_SECONDS = 600
-# 오래된 스레드까지 매번 다시 읽으면 느려져서, 처음 한 번만 전부 읽고 그 뒤에는 최근 1주만 읽는다.
-RECENT_DAYS = 7
 MAX_ROWS = 50
 MAX_STEPS = 5_000_000  # 너무 오래 걸리는 SQL을 멈추는 기준
 
@@ -61,10 +61,10 @@ def deadline_date(text: str, sent_date: str) -> str | None:
     return None
 
 
-def fetch_postings(**params) -> list[dict]:
+def fetch_postings() -> list[dict]:
     """채널 메시지와 날짜별 공고 스레드를 읽는다. 질의응답 같은 다른 스레드에는 공고가 없어 건너뛴다."""
     messages = []
-    for message in fetch_pages("conversations.history", **params):
+    for message in fetch_pages("conversations.history"):
         messages.append(message)
         if message.get("reply_count") and DAY_TITLE.match(message.get("text", "")):
             messages += fetch_pages("conversations.replies", ts=message["ts"])[1:]
@@ -73,7 +73,7 @@ def fetch_postings(**params) -> list[dict]:
 
 def build_database(messages: list[dict]) -> sqlite3.Connection:
     messages = sorted(messages, key=lambda message: float(message["ts"]))
-    db = sqlite3.connect(":memory:", check_same_thread=False)
+    db = sqlite3.connect(":memory:")
     db.executescript(SCHEMA)
     for row in update_postings([], messages):
         sent_date = row["first_sent_at"][:10]
@@ -116,23 +116,16 @@ def run_query(db: sqlite3.Connection, sql: str) -> str:
     return "\n".join(lines) if rows else lines[0] + "\n(결과 없음)"
 
 
-class SlackData:
-    """슬랙 메시지를 기억해 두고, 오래됐으면 최근 것만 다시 읽는다."""
+def main() -> None:
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    if sys.argv[1] == "--schema":
+        print(SCHEMA)
+        return
+    db = build_database(fetch_postings())
+    for sql in sys.argv[1:]:
+        print(run_query(db, sql), end="\n\n")
 
-    def __init__(self):
-        self.messages: dict[str, dict] = {}
-        self.loaded_at = 0.0
-        self.lock = threading.Lock()
 
-    def database(self) -> sqlite3.Connection:
-        with self.lock:
-            if not self.messages or time.monotonic() - self.loaded_at > REFRESH_SECONDS:
-                self.refresh()
-            return build_database(list(self.messages.values()))
-
-    def refresh(self) -> None:
-        params = {}
-        if self.messages:
-            params["oldest"] = (datetime.now(KST) - timedelta(days=RECENT_DAYS)).timestamp()
-        self.messages.update({message["ts"]: message for message in fetch_postings(**params)})
-        self.loaded_at = time.monotonic()
+if __name__ == "__main__":
+    main()
