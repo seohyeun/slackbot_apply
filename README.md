@@ -12,7 +12,7 @@ flowchart LR
     D --> E[(runs.csv<br>실행 기록)]
     D -->|문제 있음| F[슬랙 알림]
     B -->|👀 ⭐ ✅ 반응| A
-    G[@applybot 질문] --> H[Claude 예약 작업<br>SQL로 조회해 답변]
+    G[@apply-bot 질문] --> H[Claude 예약 작업<br>SQL로 조회해 답변]
     B --> H
 ```
 
@@ -20,7 +20,7 @@ flowchart LR
 
 ## 질의응답
 
-슬랙에서 `@applybot 이번 주에 마감되는 공고 알려줘`처럼 물으면, Claude가 공고 표를 SQL로 조회해 답해요. 별도 API 요금 없이 Claude 구독 사용량으로 돌아가요. 원리와 설치 방법은 [질의응답 문서](docs/qa-bot.md)에 있어요.
+슬랙에서 `@apply-bot 이번 주에 마감되는 공고 알려줘`처럼 물으면, Claude가 공고 표를 SQL로 조회해 답해요. 별도 API 요금 없이 Claude 구독 사용량으로 돌아가요. 원리와 설치 방법은 [질의응답 문서](docs/qa-bot.md)에 있어요.
 
 ## 운영 체계
 

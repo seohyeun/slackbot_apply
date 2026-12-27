@@ -1,6 +1,8 @@
 # 질의응답 봇
 
-슬랙에서 `@applybot`을 언급해 물으면, 지금까지 보낸 공고와 내 반응을 조회해 그 스레드에 답해요. Claude API 대신 **Claude 구독 사용량**으로 돌아가요.
+슬랙에서 `@apply-bot`을 언급해 물으면, 지금까지 보낸 공고와 내 반응을 조회해 그 스레드에 답해요. Claude API 대신 **Claude 구독 사용량**으로 돌아가요.
+
+2026년 12월 28일부터 쓰고 있어요. 첫 질문에는 19초 만에 답했어요.
 
 ## 물어볼 수 있는 것
 
@@ -19,7 +21,7 @@ sequenceDiagram
     participant 중계 as relay/worker.mjs<br>(Cloudflare)
     participant 클로드 as Claude 예약 작업
     participant 표 as SQLite (공고, 반응)
-    나->>중계: @applybot 이번 주 마감 공고?
+    나->>중계: @apply-bot 이번 주 마감 공고?
     중계-->>나: "찾아보고 있어요"
     중계->>클로드: 질문 전달 (API 호출)
     클로드->>표: qa_data.py "SELECT ..."
@@ -35,9 +37,9 @@ sequenceDiagram
 
 | 방법 | 추가 요금 | 답변 속도 | 판단 |
 |---|---|---|---|
-| **예약 작업을 API로 호출** | 없음 (구독 사용량) | 느림 | 선택. [공식 기능](https://code.claude.com/docs/en/routines#add-an-api-trigger)이고 켜 둘 서버가 없음 |
-| Claude API | 질문마다 | 빠름 | 구독과 별도 요금 |
-| 구독 로그인 토큰을 내 서버에 넣기 | 없음 | 중간 | [공식 문서](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)가 서비스를 만들 때는 API 키를 쓰라고 해서 제외 |
+| **예약 작업을 API로 호출** | 없음 (구독 사용량) | 첫 질문 19초 | 선택. [공식 기능](https://code.claude.com/docs/en/routines#add-an-api-trigger)이고 켜 둘 서버가 없음 |
+| Claude API | 질문마다 | 재보지 않음 | 구독과 별도 요금 |
+| 구독 로그인 토큰을 내 서버에 넣기 | 없음 | 재보지 않음 | [공식 문서](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)가 서비스를 만들 때는 API 키를 쓰라고 해서 제외 |
 | 한 시간마다 새 질문 확인 | 없음 | 최대 1시간 | 질문이 없어도 사용량이 듦 |
 
 예약 작업의 API 호출은 아직 미리보기 기능이라 방식이나 한도가 바뀔 수 있어요.
@@ -74,7 +76,7 @@ sequenceDiagram
 - **지시문:** 아래 글에서 `<채널 ID>`와 `<사용자 ID>`를 바꿔 넣기
 
 ```text
-저장소의 qa_prompt.md를 읽고 그대로 따라 줘. routine-fire-payload 블록의 question은 내가 슬랙에서 @applybot에게 물은 질문이야. 그 질문에 답을 만들어 qa_reply.py로 슬랙에 올리는 것까지 승인할게. 그 밖의 일은 하지 마.
+저장소의 qa_prompt.md를 읽고 그대로 따라 줘. routine-fire-payload 블록의 question은 내가 슬랙에서 @apply-bot에게 물은 질문이야. 그 질문에 답을 만들어 qa_reply.py로 슬랙에 올리는 것까지 승인할게. 그 밖의 일은 하지 마.
 
 python3 명령 앞에는 늘 이 값을 붙여 줘:
 SLACK_BOT_TOKEN=xoxb-placeholder SLACK_CHANNEL_ID=<채널 ID> SLACK_USER_ID=<사용자 ID>
@@ -96,7 +98,7 @@ SLACK_BOT_TOKEN=xoxb-placeholder SLACK_CHANNEL_ID=<채널 ID> SLACK_USER_ID=<사
 
 ### 3. 슬랙 앱
 
-[슬랙 앱 설정](https://api.slack.com/apps)에서 applybot을 골라요.
+[슬랙 앱 설정](https://api.slack.com/apps)에서 apply-bot을 골라요.
 
 1. **OAuth & Permissions → Bot Token Scopes**에 `app_mentions:read`를 추가해요.
 2. **Event Subscriptions**를 켜고 **Request URL**에 Worker 주소를 넣어요. Verified가 나와야 해요.
@@ -116,7 +118,7 @@ SLACK_BOT_TOKEN=xoxb-placeholder SLACK_CHANNEL_ID=<채널 ID> SLACK_USER_ID=<사
 
 ## 한계
 
-- 질문마다 Claude 작업이 새로 켜져서 API 방식보다 답이 느려요.
+- 질문마다 Claude 작업이 새로 켜져서 답이 오기까지 시간이 걸려요. 질문이 복잡하면 더 길어질 수 있어요.
 - 평소 Claude를 쓰는 사용량이 함께 줄고, 한도가 차면 봇도 답하지 못해요.
 - 슬랙 무료 요금제는 오래된 메시지를 숨겨서, 숨겨진 공고는 답에 나오지 않아요.
 - 직무·산업 분류표는 쓰지 않아요. 직무별 질문은 공고 제목으로 판단해요.

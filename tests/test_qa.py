@@ -55,7 +55,7 @@ class ReplyTest(unittest.TestCase):
         messages = [header(28, 1), card(28, 1), {"ts": ts(28, 55), "bot_id": "B", "text": "이전 답"},
                     {"ts": ts(28, 58), "user": "U", "text": "이 공고는?"}]
         text = qa_reply.thread_text(messages, ts(28, 58))
-        for part in ("추천공고", "[공고] 회사28-1 : 분석가", "applybot: 이전 답"):
+        for part in ("추천공고", "[공고] 회사28-1 : 분석가", "apply-bot: 이전 답"):
             self.assertIn(part, text)
         self.assertNotIn("이 공고는?", text)
 
@@ -64,6 +64,17 @@ class ReplyTest(unittest.TestCase):
             with mock.patch("builtins.print"):
                 qa_reply.main(["answer", "C", "9"])
         call.assert_called_once_with("chat.update", {"channel": "C", "ts": "9", "text": "답"})
+
+    def test_bold_next_to_letters(self):
+        for text, expected in {
+            "그중 *3건이 오늘 마감*이에요. 끝": "그중 *3건이 오늘 마감이에요*. 끝",
+            "*카카오*와 *네이버*는": "*카카오와* *네이버는*",
+            "총*3건*": "*총3건*",
+            "*<https://a.kr/x|회사 : 직무>*예요": "*<https://a.kr/x|회사 : 직무>예요*",
+            "*오늘(12/28) 마감*\n• 공고": "*오늘(12/28) 마감*\n• 공고",
+            "<https://a.kr/*b*c|공고> `*a*b` 3 * 4 * 5": "<https://a.kr/*b*c|공고> `*a*b` 3 * 4 * 5",
+        }.items():
+            self.assertEqual(qa_reply.fix_bold(text), expected)
 
     def test_empty_answer_is_not_sent(self):
         with mock.patch.object(qa_reply, "call") as call, mock.patch("sys.stdin", io.StringIO(" ")):
