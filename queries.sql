@@ -79,3 +79,12 @@ LEFT JOIN (SELECT DISTINCT posting_id FROM reactions
 WHERE d.sent_date >= '2026-12-28' AND p.is_card = 1
 GROUP BY l.job_category
 ORDER BY interest_rate DESC, shown DESC;
+
+-- [7] 운영: 봇이 약속대로 보내고 있나?
+SELECT COUNT(*) AS 점검한_날,
+       SUM(status = 'ok') AS 정상,
+       SUM(status = 'warn') AS 경고,
+       SUM(status = 'fail') AS 발송_실패,
+       ROUND(AVG(CASE WHEN cards > 0 THEN cards END), 1) AS 하루_평균_공고,
+       SUM(repeated) AS 중복_공고
+FROM runs;
