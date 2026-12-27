@@ -10,20 +10,12 @@ python3 collect.py --backfill   첫 실행용: 이미 달린 반응의 확인 �
 import argparse
 import csv
 import html
-import json
-import os
 import re
-import time
 import urllib.parse
-import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from pathlib import Path
 
-KST = timezone(timedelta(hours=9))
-CHANNEL = os.environ["SLACK_CHANNEL_ID"]
-USER = os.environ["SLACK_USER_ID"]  # 이 사람의 반응만 센다
-TOKEN = os.environ["SLACK_BOT_TOKEN"]
-DATA = Path(__file__).resolve().parent / "private"
+from slack_api import KST, PRIVATE, fetch_messages, sent_time, setting
 
 POSTING_FIELDS = ["posting_id", "company", "title", "source", "url", "first_sent_at",
                   "is_card", "fit_score", "fit_reason", "deadline_text", "condition_text"]
@@ -40,41 +32,9 @@ SOURCES = {"saramin": "사람인", "linkareer": "링커리어", "jobkorea": "잡
 TITLE_LINE = re.compile(r"^\*(?P<company>[^*\n]+?) : (?P<title>[^*\n]+)\*(?: · (?P<condition>.+))?$", re.M)
 
 
-def slack(method: str, **params) -> dict:
-    url = f"https://slack.com/api/{method}?{urllib.parse.urlencode(params)}"
-    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {TOKEN}"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        body = json.load(response)
-    if not body.get("ok"):
-        raise SystemExit(f"슬랙 {method} 실패: {body.get('error')}")
-    return body
-
-
-def fetch_pages(method: str, **params) -> list[dict]:
-    messages, cursor = [], ""
-    while True:
-        extra = {"cursor": cursor} if cursor else {}
-        body = slack(method, channel=CHANNEL, limit=200, **params, **extra)
-        messages += body["messages"]
-        cursor = body.get("response_metadata", {}).get("next_cursor", "")
-        if not cursor:
-            return messages
-
-
-def fetch_messages() -> list[dict]:
-    """채널 메시지와 스레드 답글을 보낸 순서대로 모두 가져온다."""
-    messages = []
-    for message in fetch_pages("conversations.history"):
-        messages.append(message)
-        if message.get("reply_count"):
-            messages += fetch_pages("conversations.replies", ts=message["ts"])[1:]
-            time.sleep(0.5)
-    return sorted(messages, key=lambda m: float(m["ts"]))
-
-
 def parse_message(message: dict) -> list[dict]:
     """메시지 하나에서 공고 행을 뽑는다. 공고가 없는 메시지면 빈 목록."""
-    sent_at = datetime.fromtimestamp(float(message["ts"]), KST).isoformat(timespec="seconds")
+    sent_at = sent_time(message).isoformat(timespec="seconds")
     card = parse_card(message.get("blocks") or [])
     rows = [card] if card else parse_text(message.get("text", ""))
     # 여러 공고를 한 메시지에 묶어 보낸 날은 반응이 어느 공고 것인지 알 수 없다.
@@ -198,7 +158,7 @@ def update_reactions(old: list[dict], messages: list[dict], seen_at: str) -> lis
         key = rows[0]["posting_id"]
         checked.add(key)
         for reaction in message.get("reactions", []):
-            if reaction["name"] in REACTIONS and USER in reaction["users"]:
+            if reaction["name"] in REACTIONS and setting("SLACK_USER_ID") in reaction["users"]:
                 current.add((key, REACTIONS[reaction["name"]]))
     rows, active = [dict(row) for row in old], set()
     for row in rows:
@@ -223,10 +183,10 @@ def update_days(old: list[dict], messages: list[dict]) -> list[dict]:
     """
     days = {row["sent_date"]: row["checked"] for row in old}
     for message in messages:
-        sent_date = datetime.fromtimestamp(float(message["ts"]), KST).date().isoformat()
+        sent_date = sent_time(message).date().isoformat()
         if sent_date < CHECK_START or not DAY_TITLE.match(message.get("text", "")):
             continue
-        checked = any(reaction["name"] in CHECK_MARKS and USER in reaction["users"]
+        checked = any(reaction["name"] in CHECK_MARKS and setting("SLACK_USER_ID") in reaction["users"]
                       for reaction in message.get("reactions", []))
         days[sent_date] = str(int(checked))
     return [{"sent_date": day, "checked": days[day]} for day in sorted(days)]
@@ -239,16 +199,16 @@ def main() -> None:
     seen_at = "" if args.backfill else datetime.now(KST).isoformat(timespec="seconds")
 
     messages = fetch_messages()
-    old_postings = read_csv(DATA / "postings.csv")
+    old_postings = read_csv(PRIVATE / "postings.csv")
     postings = update_postings(old_postings, messages)
-    reactions = update_reactions(read_csv(DATA / "reactions.csv"), messages, seen_at)
-    write_csv(DATA / "postings.csv", POSTING_FIELDS, postings)
-    write_csv(DATA / "reactions.csv", REACTION_FIELDS, reactions)
-    write_csv(DATA / "days.csv", DAY_FIELDS, update_days(read_csv(DATA / "days.csv"), messages))
+    reactions = update_reactions(read_csv(PRIVATE / "reactions.csv"), messages, seen_at)
+    write_csv(PRIVATE / "postings.csv", POSTING_FIELDS, postings)
+    write_csv(PRIVATE / "reactions.csv", REACTION_FIELDS, reactions)
+    write_csv(PRIVATE / "days.csv", DAY_FIELDS, update_days(read_csv(PRIVATE / "days.csv"), messages))
 
     print(f"공고 {len(postings)}건 (새로 {len(postings) - len(old_postings)}건), "
           f"유효한 반응 {sum(not row['removed_at'] for row in reactions)}개")
-    labeled = {row["posting_id"] for row in read_csv(DATA / "labels.csv")}
+    labeled = {row["posting_id"] for row in read_csv(PRIVATE / "labels.csv")}
     for row in postings:
         if row["posting_id"] not in labeled:
             print(f"분류 필요: {row['posting_id']} | {row['company']} : {row['title']} | {row['condition_text']}")
