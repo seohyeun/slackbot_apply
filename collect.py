@@ -28,7 +28,10 @@ DATA = Path(__file__).resolve().parent / "private"
 POSTING_FIELDS = ["posting_id", "company", "title", "source", "url", "first_sent_at",
                   "is_card", "fit_score", "fit_reason", "deadline_text", "condition_text"]
 REACTION_FIELDS = ["posting_id", "reaction", "first_seen_at", "removed_at"]
-REACTIONS = {"+1": "like", "-1": "dislike", "star": "star", "star2": "star"}
+DAY_FIELDS = ["sent_date", "checked"]
+# 2026-12-28 발송분부터는 관심 있는 공고에만 👀를 단다. 👍 👎는 그 전 기록이다.
+REACTIONS = {"eyes": "interest", "star": "star", "star2": "star", "+1": "like", "-1": "dislike"}
+DAY_TITLE = re.compile(r"^\[\d+월 \d+일 추천공고\]")  # 그날 공고를 묶는 첫 메시지
 SOURCES = {"saramin": "사람인", "linkareer": "링커리어", "jobkorea": "잡코리아",
            "wanted": "원티드", "catch": "캐치"}
 # 묶음형과 한 건형 메시지의 제목 줄: *회사 : 직무* · 조건
@@ -211,6 +214,24 @@ def update_reactions(old: list[dict], messages: list[dict], seen_at: str) -> lis
     return rows
 
 
+def update_days(old: list[dict], messages: list[dict]) -> list[dict]:
+    """그날 공고를 확인했는지 기록한다.
+
+    공고나 첫 메시지에 반응이 하나라도 있으면 확인한 날(checked = 1)이다.
+    확인한 날의 무반응만 '관심 없음'으로 볼 수 있다.
+    """
+    days = {row["sent_date"]: dict(row) for row in old}
+    for message in messages:
+        if not (DAY_TITLE.match(message.get("text", "")) or parse_message(message)):
+            continue
+        sent_date = datetime.fromtimestamp(float(message["ts"]), KST).date().isoformat()
+        day = days.setdefault(sent_date, {"sent_date": sent_date, "checked": "0"})
+        for reaction in message.get("reactions", []):
+            if reaction["name"] in REACTIONS and USER in reaction["users"]:
+                day["checked"] = "1"
+    return sorted(days.values(), key=lambda row: row["sent_date"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--backfill", action="store_true")
@@ -223,6 +244,7 @@ def main() -> None:
     reactions = update_reactions(read_csv(DATA / "reactions.csv"), messages, seen_at)
     write_csv(DATA / "postings.csv", POSTING_FIELDS, postings)
     write_csv(DATA / "reactions.csv", REACTION_FIELDS, reactions)
+    write_csv(DATA / "days.csv", DAY_FIELDS, update_days(read_csv(DATA / "days.csv"), messages))
 
     print(f"공고 {len(postings)}건 (새로 {len(postings) - len(old_postings)}건), "
           f"유효한 반응 {sum(not row['removed_at'] for row in reactions)}개")
