@@ -66,7 +66,7 @@
 | `SLACK_CHANNEL_ID` | 공고를 보내는 채널 |
 | `SLACK_USER_ID` | 반응을 읽을 사용자 |
 
-필요한 봇 권한은 `chat:write`, `channels:history`, `reactions:read`, `canvases:write`예요.
+필요한 봇 권한은 `chat:write`, `channels:history`, `reactions:read`, `canvases:write`예요. 질의응답 봇에 필요한 설정은 [질의응답 문서](qa-bot.md#설치)에 있어요.
 
 ## 공개 데이터 갱신
 
