@@ -84,8 +84,10 @@ class AddTest(unittest.TestCase):
 
     def test_recommended_posting_is_only_marked(self):
         messages = [card(28, 1, 5), self.message(url="https://m.saramin.co.kr/view?rec_idx=28001&ref=7")]
-        self.assertEqual(self.query(messages, "SELECT company, fit_score, added FROM postings").split("\n")[1:],
-                         ["회사28-1 | 5 | 1"])
+        messages.append(self.message())
+        self.assertEqual(self.query(messages, "SELECT company, fit_score, added, recommended FROM postings "
+                                              "ORDER BY recommended DESC").split("\n")[1:],
+                         ["회사28-1 | 5 | 1 | 1", "가나 & 다 | NULL | 1 | 0"])
 
     def test_clean_url(self):
         for url, expected in {

@@ -81,6 +81,14 @@ class AddedTest(unittest.TestCase):
         self.assertEqual(len(collect.update_postings([], messages)), 1)
         self.assertEqual(collect.update_reactions([], messages, ""), [])
 
+    def test_adding_recommended_posting_counts_as_star(self):
+        sent, added = card(28, 9), self.added(28)
+        first = collect.update_reactions([], [sent, added], "t")
+        self.assertEqual([row["reaction"] for row in first], ["star"])
+        # 추가를 ❌로 취소하면 관심도 거둔다.
+        cancelled = collect.update_reactions(first, [sent, self.added(28, "x")], "t")
+        self.assertTrue(cancelled[0]["removed_at"])
+
     def test_recent_added(self):
         now = datetime(2027, 1, 20, tzinfo=KST)
         old, cancelled, new = self.added(20), self.added(21, "x"), self.added(28)

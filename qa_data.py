@@ -28,7 +28,8 @@ CREATE TABLE postings (
     deadline_text  TEXT,     -- 보낸 날의 마감 표시. D-숫자는 보낸 날 기준이라 지금과 다름
     deadline_date  TEXT,     -- 마감일 YYYY-MM-DD. 상시 채용이거나 날짜를 모르면 NULL
     condition_text TEXT,     -- 지역, 경력, 고용 형태, 산업. 비어 있을 수 있음
-    added          INTEGER   -- 1이면 사용자가 직접 추가한 공고, 0이면 봇이 추천만 한 공고
+    added          INTEGER,  -- 1이면 사용자가 관심 공고에 넣어 달라고 한 공고
+    recommended    INTEGER   -- 1이면 봇이 추천한 공고. 추천한 공고를 사용자가 추가하면 둘 다 1
 );
 CREATE TABLE reactions (     -- 사용자가 지금 달아 둔 반응
     posting_id TEXT,
@@ -80,10 +81,10 @@ def build_database(messages: list[dict]) -> sqlite3.Connection:
     messages = sorted(messages, key=lambda message: float(message["ts"]))
     db = sqlite3.connect(":memory:")
     db.executescript(SCHEMA)
-    postings = {row["posting_id"]: {**row, "added": 0} for row in update_postings([], messages)}
+    postings = {row["posting_id"]: {**row, "added": 0, "recommended": 1} for row in update_postings([], messages)}
     for row in filter(None, map(parse_added, messages)):
         if not row["removed"]:
-            postings.setdefault(row["posting_id"], row)["added"] = 1
+            postings.setdefault(row["posting_id"], {**row, "recommended": 0})["added"] = 1
     for row in postings.values():
         sent_date = row["first_sent_at"][:10]
         values = {**row, "sent_date": sent_date, "fit_score": row["fit_score"] or None,
