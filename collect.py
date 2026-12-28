@@ -7,6 +7,7 @@ python3 collect.py --added      사용자가 직접 추가한 공고를 JSON으�
 - 몇 번을 다시 실행해도 같은 공고가 중복되지 않는다 (공고 링크로 구분).
 - 봇이 보낸 공고 형식이 세 번 바뀌어서 형식별로 읽는다.
 - 사용자가 직접 추가한 공고는 추천 결과가 아니라서 표와 발송 점검에 넣지 않는다.
+  추천한 공고를 추가했으면 ⭐를 단 것으로 본다.
 """
 
 import argparse
@@ -189,7 +190,13 @@ def update_postings(old: list[dict], messages: list[dict]) -> list[dict]:
 def update_reactions(old: list[dict], messages: list[dict], seen_at: str) -> list[dict]:
     """슬랙은 반응을 단 시각을 알려주지 않아서, 처음 확인한 시각을 남긴다."""
     current, checked = set(), set()
+    recommended = {row["posting_id"] for message in messages for row in parse_message(message)}
     for message in messages:
+        added = parse_added(message)
+        if added and added["posting_id"] in recommended:
+            checked.add(added["posting_id"])
+            if not added["removed"]:
+                current.add((added["posting_id"], "star"))
         rows = parse_message(message)
         if len(rows) != 1:
             continue
