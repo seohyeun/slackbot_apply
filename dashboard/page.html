@@ -1,0 +1,469 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.jb{color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);display:grid;gap:var(--cds-gap-md);word-break:keep-all;overflow-wrap:anywhere}
+.jb>*,.jb-two>*{min-width:0}
+.jb h1{font-size:var(--cds-font-size-title);margin:0 0 6px;font-weight:var(--cds-font-weight-medium)}
+.jb h2{font-size:var(--cds-font-size-body);margin:0;font-weight:var(--cds-font-weight-medium)}
+.jb h3{font-size:var(--cds-font-size-body);margin:0;font-weight:var(--cds-font-weight-medium)}
+.jb p{margin:0}
+.jb-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5}
+.jb-sec{display:grid;gap:var(--cds-gap-md)}
+.jb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-md)}
+.jb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:var(--cds-gap-md);align-content:start;min-width:0}
+.jb [hidden]{display:none}
+.jb-kpi{padding:var(--cds-pad-md) var(--cds-pad-lg)}
+.jb-kpi b{display:block;font-size:24px;line-height:1.2;font-weight:var(--cds-font-weight-medium)}
+.jb-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cds-gap-md)}
+.jb-scroll{overflow-x:auto}
+.jb-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.jb-table th{text-align:left;color:var(--color-fg-muted);font-weight:400;padding:6px 8px 6px 0;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.jb-table td{padding:8px 8px 8px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top;line-height:1.45}
+.jb-table .jb-nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.jb-table .jb-name{min-width:180px}
+.jb a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-border-line)}
+.jb a:hover{text-decoration-color:currentColor}
+.jb-soon{color:var(--color-bad);font-weight:var(--cds-font-weight-medium)}
+.jb-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.jb-dow{text-align:center;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.jb-day{font:inherit;font-size:var(--cds-font-size-caption);color:inherit;text-align:left;background:transparent;border:1px solid var(--color-border-line);border-radius:6px;min-height:84px;padding:4px 5px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer}
+.jb-day:disabled{cursor:default;color:var(--color-fg-muted)}
+.jb-day.is-past{opacity:.4}
+.jb-day.is-today{border-color:var(--color-fg)}
+.jb-day[aria-pressed=true]{outline:2px solid var(--color-fg);outline-offset:-1px}
+.jb-chip{color:#fff;border-radius:4px;padding:1px 4px;font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb-more{color:var(--color-fg-muted);font-size:11px}
+.jb-list{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:var(--cds-font-size-caption);line-height:1.45}
+.jb-btn[aria-pressed=true]{border-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.jb-list li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}
+.jb-list li.jb-wide{grid-template-columns:92px minmax(0,1fr)}
+.jb-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.jb-btn{font:inherit;font-size:var(--cds-font-size-caption);color:inherit;background:transparent;border:1px solid var(--color-border-line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.jb-legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.jb-key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.jb-bars{display:grid;gap:2px}
+.jb-bar{font:inherit;font-size:var(--cds-font-size-caption);color:inherit;background:transparent;border:0;border-radius:6px;padding:5px 6px;display:grid;grid-template-columns:minmax(0,136px) minmax(0,1fr) 84px;gap:8px;align-items:center;text-align:left;cursor:pointer}
+.jb-bar:hover,.jb-bar[aria-pressed=true]{background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+.jb-bar[aria-pressed=true]{font-weight:var(--cds-font-weight-medium)}
+.jb-track{display:flex;gap:2px;height:12px}
+.jb-track i{display:block;height:100%}
+.jb-track i:last-child{border-radius:0 4px 4px 0}
+.jb-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-gap{color:var(--color-fg-muted);font-weight:400}
+.jb-taste{display:grid;gap:8px;font-size:var(--cds-font-size-caption)}
+.jb-taste div{display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:8px;align-items:center}
+.jb-dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.jb-dots i{width:11px;height:11px;border-radius:50%;box-sizing:border-box}
+.jb-head{display:grid;gap:var(--cds-gap-md)}
+.jb-nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border-line)}
+.jb-tab{font:inherit;color:var(--color-fg-muted);background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.jb-tab[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.jb-cardhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.jb-link{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);background:transparent;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.jb-tall{max-height:232px;overflow-y:auto}
+#calendar .jb-tall,#skills .jb-tall{max-height:460px}
+.jb-tall thead th{position:sticky;top:0;background:var(--color-panel)}
+.jb-calpage{grid-template-columns:minmax(0,5fr) minmax(0,3fr)}
+.jb-otherkey{border:1px solid var(--color-fg-muted);box-sizing:border-box}
+.jb-mutedkey{background:var(--cds-chart-muted)}
+.jb-chip.is-other{color:var(--color-fg);border:1px solid var(--color-border-line);padding:0 3px}
+.jb-dense .jb-bar{padding:3px 6px}
+.jb-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cds-gap-md)}
+.jb-group{font-size:var(--cds-font-size-caption);gap:6px;padding:var(--cds-pad-md)}
+.jb-group div{display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr) 34px;gap:8px;align-items:center}
+.jb-group i{display:block;height:8px;border-radius:0 4px 4px 0}
+.jb-strong{font-weight:var(--cds-font-weight-medium)}
+.jb button:focus-visible,.jb select:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}
+@container (max-width:720px){.jb-two{grid-template-columns:minmax(0,1fr)}.jb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.jb-bar{grid-template-columns:minmax(0,112px) minmax(0,1fr) 76px}.jb-day{min-height:48px}.jb-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:460px){.jb-cards{grid-template-columns:minmax(0,1fr)}.jb-chip.is-other{height:8px;color:transparent}.jb-chip{height:8px;padding:0;color:transparent}.jb-day{padding:3px}}
+.jb-wrap{container-type:inline-size}
+.jb-wrap{--jb-ac:#2f6fed;--jb-tint:color-mix(in srgb,var(--jb-ac) 9%,var(--color-panel));--jb-line:color-mix(in srgb,var(--color-fg) 8%,transparent);--jb-rail:color-mix(in srgb,var(--color-fg) 6%,transparent)}
+.jb{gap:16px;line-height:1.45}
+.jb-head{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 24px}
+.jb h1{font-size:25px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.25}
+.jb-asof{font-size:15px;font-weight:400;letter-spacing:0;color:var(--color-fg-muted);margin-left:4px;white-space:nowrap}
+.jb h2,.jb h3{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.jb-strong{font-weight:650}
+.jb-nav{box-sizing:border-box;justify-self:end;max-width:100%;gap:2px;border:0;background:var(--jb-rail);border-radius:7px;padding:3px}
+.jb-tab{border:0;border-radius:5px;padding:7px 14px;font-size:13.5px}
+.jb-tab:hover{color:var(--color-fg)}
+.jb-tab[aria-selected=true]{background:color-mix(in srgb,var(--color-panel) 86%,#fff);font-weight:650;box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.jb-sec,.jb-two,.jb-kpis,.jb-cards{gap:14px}
+.jb-card{border-color:var(--jb-line);border-radius:6px;padding:18px 20px;box-shadow:0 1px 2px rgb(16 24 40/.04),0 6px 20px rgb(16 24 40/.04)}
+.jb-kpi{padding:14px 20px}
+.jb-kpi p{font-size:13px;color:var(--color-fg-muted)}
+.jb-kpi b{font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--color-fg);font-variant-numeric:tabular-nums}
+#kpi-interest{background:var(--jb-ac);border-color:transparent}
+#kpi-interest p,#kpi-interest b{color:#fff}
+.jb-table th{font-size:12px;padding:0 8px 8px 0;border-color:var(--jb-line)}
+.jb-table td{padding:9px 8px 9px 0;border-color:var(--jb-line);vertical-align:middle}
+.jb-table tr:last-child td{border-bottom:0}
+.jb-table tbody tr:hover td{background:var(--jb-rail)}
+.jb a{text-decoration:none}
+.jb a:hover{text-decoration:underline}
+.jb-co{font-weight:600}
+.jb-role{color:var(--color-fg-muted)}
+.jb-dd{display:inline-block;min-width:44px;box-sizing:border-box;text-align:center;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--jb-rail);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-dd.jb-soon{background:color-mix(in srgb,var(--color-bad) 12%,var(--color-panel))}
+.jb-fit::after{content:"";display:inline-block;width:45px;height:7px;margin-left:6px;background:linear-gradient(90deg,var(--jb-ac) calc(var(--n)*20%),color-mix(in srgb,var(--color-fg) 14%,transparent) 0);-webkit-mask:radial-gradient(circle at 3.5px 3.5px,#000 3px,transparent 3.5px) 0 0/9px 7px;mask:radial-gradient(circle at 3.5px 3.5px,#000 3px,transparent 3.5px) 0 0/9px 7px}
+.jb-list{gap:10px}
+.jb-list li{grid-template-columns:56px minmax(0,1fr);align-items:baseline}
+.jb-cal{gap:6px}
+.jb-day{border-color:var(--jb-line);border-radius:4px;padding:6px}
+.jb-day:not(:disabled):hover{background:var(--jb-tint)}
+.jb-day.is-today{border-color:var(--jb-ac)}
+.jb-day.is-today>span:first-child{color:var(--jb-ac);font-weight:700}
+.jb-day[aria-pressed=true]{outline-color:var(--jb-ac);background:var(--jb-tint)}
+.jb-chip{border-radius:3px;padding:1px 5px}
+.jb-chip.is-other{border:0;padding:1px 5px;background:var(--jb-rail)}
+.jb-otherkey{border:0;background:color-mix(in srgb,var(--color-fg) 14%,transparent)}
+.jb-key{border-radius:2px}
+.jb-btn{border-radius:5px;padding:7px 13px;border-color:color-mix(in srgb,var(--color-fg) 16%,transparent)}
+.jb-btn[aria-pressed=true]{border-color:transparent;background:var(--jb-tint);color:color-mix(in srgb,var(--jb-ac) 78%,var(--color-fg))}
+.jb select{font:inherit;font-size:13px;color:inherit;background:var(--color-panel);border:1px solid color-mix(in srgb,var(--color-fg) 16%,transparent);border-radius:5px;padding:7px 12px}
+.jb-link{text-decoration:none;color:color-mix(in srgb,var(--jb-ac) 78%,var(--color-fg));font-weight:600}
+.jb-link:hover{text-decoration:underline}
+.jb-bar{border-radius:4px;padding:7px 8px}
+.jb-dense .jb-bar{padding:3px 8px}
+.jb-bar[aria-pressed=true]{background:var(--jb-tint)}
+.jb-track{height:10px;gap:0;border-radius:2px;overflow:hidden;background:var(--jb-rail)}
+.jb-track i:last-child{border-radius:0}
+.jb-group{padding:16px 18px;gap:8px}
+.jb-group h3{margin-bottom:2px}
+.jb-rail{display:block;border-radius:2px;overflow:hidden;background:var(--jb-rail)}
+.jb-group i{border-radius:0}
+.jb-taste{gap:10px}
+.jb button:focus-visible,.jb select:focus-visible,.jb a:focus-visible{outline:2px solid var(--jb-ac);outline-offset:1px}
+@container (max-width:860px){.jb-head{grid-template-columns:minmax(0,1fr)}.jb-nav{justify-self:start}}
+@container (max-width:720px){.jb-bar{padding:7px 4px}}
+@container (max-width:460px){.jb-card{padding:16px 14px}.jb-kpi{padding:12px 16px}.jb-tab{padding:7px 11px}.jb-day{padding:4px}.jb-cal{gap:4px}.jb-chip.is-other{padding:0}.jb-fit::after{display:none}.jb-table .jb-name{min-width:140px}}
+</style>
+<div class="jb-wrap"><div class="jb">
+<header class="jb-head">
+  <h1 id="title">채용공고 분석 대시보드 <span class="jb-asof">(<span data-draw="asof">—</span> 기준)</span></h1>
+  <nav class="jb-nav" role="tablist" aria-label="메뉴">
+    <button type="button" role="tab" class="jb-tab" id="tab-home" data-go="home" aria-controls="home" aria-selected="true">홈</button>
+    <button type="button" role="tab" class="jb-tab" id="tab-calendar" data-go="calendar" aria-controls="calendar" aria-selected="false">마감 캘린더</button>
+    <button type="button" role="tab" class="jb-tab" id="tab-skills" data-go="skills" aria-controls="skills" aria-selected="false">역량 분석</button>
+    <button type="button" role="tab" class="jb-tab" id="tab-compare" data-go="compare" aria-controls="compare" aria-selected="false">직군·산업 비교</button>
+    <button type="button" role="tab" class="jb-tab" id="tab-taste" data-go="taste" aria-controls="taste" aria-selected="false">내 관심 분석</button>
+  </nav>
+</header>
+
+<section class="jb-sec" id="home" data-page role="tabpanel" aria-labelledby="tab-home">
+  <div class="jb-kpis">
+    <div class="jb-card jb-kpi" id="kpi-interest"><p><b data-draw="k" data-source="kpi" data-field="interest" data-row="0">—</b>관심 공고</p></div>
+    <div class="jb-card jb-kpi" id="kpi-week"><p><b data-draw="k" data-source="kpi" data-field="week" data-row="0">—</b>7일 안에 마감</p></div>
+    <div class="jb-card jb-kpi" id="kpi-missed"><p><b data-draw="k" data-source="kpi" data-field="missed" data-row="0">—</b>놓치기 쉬운 공고</p></div>
+    <div class="jb-card jb-kpi" id="kpi-new"><p><b data-draw="k" data-source="kpi" data-field="fresh" data-row="0">—</b>최근 아침에 받은 공고</p></div>
+  </div>
+  <div class="jb-two">
+    <div class="jb-card" id="card-interest" data-embeddable>
+      <h2 id="h-interest">관심 공고</h2>
+      <div class="jb-scroll jb-tall"><table class="jb-table" data-source="interestList" data-row-key="id"><thead><tr><th data-field="dday">마감</th><th data-field="name">회사 · 직무</th><th data-field="posted">등록일</th><th data-field="fit">적합도</th></tr></thead><tbody data-draw="interestRows"></tbody></table></div>
+    </div>
+    <div class="jb-card" id="card-week">
+      <div class="jb-cardhead"><h2 id="h-week">곧 마감되는 공고</h2><button type="button" class="jb-link" data-go="calendar">캘린더 보기</button></div>
+      <ul class="jb-list" data-draw="soonList" data-source="open"></ul>
+    </div>
+    <div class="jb-card" id="card-missed">
+      <div class="jb-cardhead"><h2 id="h-missed">놓치기 쉬운 공고</h2><span class="jb-sub">적합도 4점 이상, 반응 없음</span></div>
+      <div class="jb-scroll jb-tall"><table class="jb-table" data-source="missedList" data-row-key="id"><thead><tr><th data-field="dday">마감</th><th data-field="name">회사 · 직무</th><th data-field="posted">등록일</th><th data-field="fit">적합도</th></tr></thead><tbody data-draw="missedRows"></tbody></table></div>
+    </div>
+    <div class="jb-card" id="card-top">
+      <div class="jb-cardhead"><h2 id="h-top">요즘 많이 찾는 역량</h2><button type="button" class="jb-link" data-go="skills">역량 분석 보기</button></div>
+      <div class="jb-bars" data-draw="topSkills" data-source="overall"></div>
+    </div>
+  </div>
+</section>
+
+<section class="jb-sec" id="calendar" data-page role="tabpanel" aria-labelledby="tab-calendar" hidden>
+  <div class="jb-two jb-calpage">
+    <div class="jb-card" id="card-calendar" data-embeddable>
+      <div class="jb-cardhead"><h2 id="h-calendar">마감 캘린더</h2><div class="jb-legend"><span><i class="jb-key" data-draw="key1"></i>관심 공고</span><span><i class="jb-key jb-otherkey"></i>그 밖의 공고</span></div></div>
+      <div class="jb-cal" data-draw="calendar" data-source="open"></div>
+      <p class="jb-sub">상시, 채용 시 마감처럼 날짜가 없는 공고는 옆의 ‘마감일 없는 공고’에서 등록일 순으로 볼 수 있어요.</p>
+    </div>
+    <div class="jb-card" id="card-day">
+      <div class="jb-filters" role="group" aria-label="목록 고르기">
+        <button type="button" class="jb-btn" data-list="" aria-pressed="true">날짜별 마감</button>
+        <button type="button" class="jb-btn" data-list="undated" aria-pressed="false">마감일 없는 공고 <span data-draw="undatedCount"></span></button>
+      </div>
+      <h2 id="h-daylist" data-draw="dayTitle">—</h2>
+      <p class="jb-sub" data-draw="dayHelp">—</p>
+      <ul class="jb-list jb-tall" data-draw="dayList" data-source="open undated"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="jb-sec" id="skills" data-page role="tabpanel" aria-labelledby="tab-skills" hidden>
+  <div class="jb-filters">
+    <select class="dash-select" data-draw="fIndustry" aria-label="산업" data-source="postings"></select>
+    <select class="dash-select" data-draw="fJob" aria-label="직군" data-source="postings"></select>
+    <button type="button" class="jb-btn" id="reset">필터 초기화</button>
+    <span class="jb-sub">공고 <span data-draw="b" data-source="base" data-field="all" data-row="0">—</span>건 중 요건을 읽을 수 있었던 <span data-draw="b" data-source="base" data-field="text" data-row="0">—</span>건 기준</span>
+  </div>
+  <div class="jb-two">
+    <div class="jb-card" id="card-skills" data-embeddable>
+      <h2 id="h-skills">역량별로 언급한 공고 비율</h2>
+      <div class="jb-legend"><span><i class="jb-key" data-draw="key1"></i>필요 요건·업무</span><span><i class="jb-key" style="opacity:.4" data-draw="key1"></i>우대사항에만</span><span data-weak hidden>△ 내 경험에 근거가 약한 역량</span></div>
+      <div class="jb-bars jb-dense" data-draw="skillBars" data-source="skillRank"></div>
+    </div>
+    <div class="jb-card" id="card-matches">
+      <h2 id="h-matches"><span data-draw="matchTitle">—</span> 공고 <span data-draw="matchCount">—</span>건</h2>
+      <p class="jb-sub">역량 막대를 누르면 그 역량을 언급한 공고만 보여요.</p>
+      <div class="jb-scroll jb-tall"><table class="jb-table" data-source="matches" data-row-key="id"><thead><tr><th data-field="name">회사 · 직무</th><th data-field="industry">산업</th><th data-field="job">직군</th><th data-field="posted">등록일</th></tr></thead><tbody data-draw="matchRows"></tbody></table></div>
+    </div>
+  </div>
+  <p class="jb-sub">이미지 공고처럼 요건 글을 읽지 못한 공고는 역량 계산에서 빠져 있어요.</p>
+</section>
+
+<section class="jb-sec" id="compare" data-page role="tabpanel" aria-labelledby="tab-compare" hidden>
+  <div class="jb-filters"><h2 id="h-compare">많이 찾는 역량 5가지</h2><select class="dash-select" aria-label="비교 기준" data-draw="fBy"></select></div>
+  <div class="jb-legend"><span><i class="jb-key" data-draw="key1"></i>전체 평균보다 20%p 이상 더 찾는 역량</span><span><i class="jb-key jb-mutedkey"></i>그 밖의 역량</span><span>숫자는 그 역량을 언급한 공고 비율이에요</span></div>
+  <div class="jb-cards" data-draw="groups" data-source="groupTop"></div>
+  <p class="jb-sub" data-draw="fewNote"></p>
+</section>
+
+<section class="jb-sec" id="taste" data-page role="tabpanel" aria-labelledby="tab-taste" hidden>
+  <p>점 하나가 공고 하나예요. 관심 <span data-draw="k" data-source="kpi" data-field="interest" data-row="0">—</span>건, 관심 없음 <span data-draw="k" data-source="kpi" data-field="dislike" data-row="0">—</span>건으로 비교했어요. 건수가 적을 때는 경향을 단정하기 어려워요.</p>
+  <div class="jb-legend"><span><i class="jb-key" style="border-radius:50%" data-draw="key1"></i>관심</span><span><i class="jb-key" style="border-radius:50%;border:2px solid var(--color-fg-muted);box-sizing:border-box"></i>관심 없음</span></div>
+  <div class="jb-two">
+    <div class="jb-card" id="card-taste-job"><h2 id="h-taste-job">직군별</h2><div class="jb-taste" data-draw="tasteJob" data-source="taste"></div></div>
+    <div class="jb-card" id="card-taste-industry"><h2 id="h-taste-industry">산업별</h2><div class="jb-taste" data-draw="tasteIndustry" data-source="taste"></div></div>
+  </div>
+</section>
+</div></div>
+<script>
+dash.calc('open', {title: '마감 전 공고', description: '마감일이 오늘(한국 시간) 이후인 공고', inputs: ['postings'], fn: (postings) => {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  return postings.filter((p) => p.deadline && p.deadline >= today)
+    .map((p) => ({...p, name: p.company + ' · ' + p.title, days: Math.round((Date.parse(p.deadline) - Date.parse(today)) / 864e5)}))
+    .sort((a, b) => a.days - b.days || (b.reaction === '관심') - (a.reaction === '관심'));
+}});
+dash.calc('undated', {title: '마감일 없는 공고', description: '상시, 채용 시 마감, 또는 마감일을 모르는 공고. 등록일(모르면 슬랙으로 받은 날)이 최근인 순서', inputs: ['postings'], fn: (postings) =>
+  postings.filter((p) => !p.deadline).map((p) => ({...p, name: p.company + ' · ' + p.title}))
+    .sort((a, b) => (b.posted || b.sent).localeCompare(a.posted || a.sent))});
+dash.calc('interestList', {title: '관심 공고 리스트', inputs: ['postings'], fn: (postings) => {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  return postings.filter((p) => p.reaction === '관심').map((p) => {
+    const days = p.deadline ? Math.round((Date.parse(p.deadline) - Date.parse(today)) / 864e5) : null;
+    return {id: p.id, dday: days === null ? p.deadline_note : days < 0 ? '마감' : days === 0 ? 'D-day' : 'D-' + days, days, deadline: p.deadline,
+      name: p.company + ' · ' + p.title, url: p.url, industry: p.industry, job: p.job, fit: p.fit, posted: p.posted, sent: p.sent};
+  }).sort((a, b) => (a.days === null || a.days < 0) - (b.days === null || b.days < 0) || a.days - b.days);
+}});
+dash.calc('missedList', {title: '놓치기 쉬운 공고', description: '적합도 4점 이상, 반응 없음, 마감 전', inputs: ['postings'], fn: (postings) => {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  return postings.filter((p) => p.fit >= 4 && p.reaction === '반응 없음' && (!p.deadline || p.deadline >= today)).map((p) => {
+    const days = p.deadline ? Math.round((Date.parse(p.deadline) - Date.parse(today)) / 864e5) : null;
+    return {id: p.id, dday: days === null ? p.deadline_note : days === 0 ? 'D-day' : 'D-' + days, days, name: p.company + ' · ' + p.title, url: p.url, fit: p.fit, posted: p.posted, sent: p.sent};
+  }).sort((a, b) => (a.days === null) - (b.days === null) || a.days - b.days);
+}});
+dash.calc('kpi', {title: '요약 숫자', inputs: ['postings', 'open', 'missedList'], fn: (postings, open, missed) => {
+  const last = postings.reduce((m, p) => p.sent > m ? p.sent : m, '');
+  const week = (open || []).filter((p) => p.days <= 7);
+  return [{interest: postings.filter((p) => p.reaction === '관심').length, dislike: postings.filter((p) => p.reaction === '관심 없음').length,
+    week: week.length, weekInterest: week.filter((p) => p.reaction === '관심').length, missed: (missed || []).length,
+    fresh: postings.filter((p) => p.sent === last).length, asof: last}];
+}});
+dash.calc('taste', {title: '직군·산업별 관심', inputs: ['postings'], fn: (postings) => {
+  const rows = [];
+  for (const dim of ['job', 'industry']) {
+    const groups = {};
+    for (const p of postings) {
+      if (p.reaction === '반응 없음') continue;
+      const g = groups[p[dim]] ??= {dim, name: p[dim], like: 0, dislike: 0};
+      g[p.reaction === '관심' ? 'like' : 'dislike'] += 1;
+    }
+    rows.push(...Object.values(groups).sort((a, b) => b.like - a.like || b.dislike - a.dislike));
+  }
+  return rows;
+}});
+dash.calc('base', {title: '역량 분석에 쓴 공고 수', inputs: ['postings'], fn: (postings) => {
+  const {industry, job} = dash.params();
+  const rows = postings.filter((p) => (!industry || p.industry === industry) && (!job || p.job === job));
+  return [{all: rows.length, text: rows.filter((p) => p.has_text).length}];
+}});
+dash.calc('skillRank', {title: '역량별 언급 비율', description: '요건을 읽을 수 있었던 공고 가운데 그 역량을 언급한 공고의 비율', inputs: ['skills', 'base'], fn: (skills, base) => {
+  const {industry, job} = dash.params();
+  const total = base ? base[0].text : 0, groups = {};
+  for (const s of skills) {
+    if ((industry && s.industry !== industry) || (job && s.job !== job)) continue;
+    const g = groups[s.skill] ??= {skill: s.skill, weak: s.weak, need: 0, plus: 0};
+    g[s.kind === '우대만' ? 'plus' : 'need'] += 1;
+  }
+  return Object.values(groups).map((g) => ({...g, count: g.need + g.plus, share: Math.round(100 * (g.need + g.plus) / total), total}))
+    .sort((a, b) => b.count - a.count || b.need - a.need);
+}});
+dash.calc('matches', {title: '조건에 맞는 공고', inputs: ['postings', 'skills'], fn: (postings, skills) => {
+  const {industry, job, skill} = dash.params();
+  const ids = new Set(skills.filter((s) => s.skill === skill).map((s) => s.id));
+  return postings.filter((p) => (!industry || p.industry === industry) && (!job || p.job === job) && (!skill || ids.has(p.id)))
+    .map((p) => ({id: p.id, name: p.company + ' · ' + p.title, url: p.url, industry: p.industry, job: p.job, posted: p.posted, sent: p.sent}))
+    .sort((a, b) => a.sent < b.sent ? 1 : a.sent > b.sent ? -1 : 0);
+}});
+dash.calc('overall', {title: '전체 역량 비율', description: '요건을 읽을 수 있었던 모든 공고 기준', inputs: ['postings', 'skills'], fn: (postings, skills) => {
+  const total = postings.filter((p) => p.has_text).length, groups = {};
+  for (const s of skills) { const g = groups[s.skill] ??= {skill: s.skill, need: 0, plus: 0}; g[s.kind === '우대만' ? 'plus' : 'need'] += 1; }
+  return Object.values(groups).map((g) => ({...g, count: g.need + g.plus, share: Math.round(100 * (g.need + g.plus) / total)})).sort((a, b) => b.count - a.count || b.need - a.need);
+}});
+dash.calc('groupTop', {title: '직군·산업별 많이 찾는 역량', description: '묶음마다 언급 비율이 높은 역량 5가지와 전체 평균. 요건을 읽은 공고가 5건 미만인 묶음은 few가 1', inputs: ['postings', 'skills', 'overall'], fn: (postings, skills, overall) => {
+  const by = dash.params().by === 'industry' ? 'industry' : 'job';
+  const totals = {};
+  for (const p of postings) if (p.has_text) totals[p[by]] = (totals[p[by]] || 0) + 1;
+  const groups = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  return groups.flatMap(([name, n]) => (overall || []).map((o) => {
+    const count = skills.filter((s) => s[by] === name && s.skill === o.skill).length, share = Math.round(100 * count / n);
+    return {name, n, few: n < 5 ? 1 : 0, skill: o.skill, count, share, average: o.share, above: share - o.share >= 20 ? 1 : 0};
+  }).sort((a, b) => b.share - a.share || a.average - b.average).slice(0, 5));
+}});
+
+const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null)); return e; };
+const rowsOf = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : null; };
+const failed = (id) => dash.data(id).status === 'error' ? '데이터를 불러오지 못했어요.' : '';
+const label = (p) => { const i = p.name.indexOf(' · '); return [h('span', 'jb-co', p.name.slice(0, i)), h('span', 'jb-role', p.name.slice(i))]; };
+const link = (p) => { if (!/^https?:\/\//.test(p.url || '')) return h('span', '', ...label(p)); const a = h('a', '', ...label(p)); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+const dday = (days, text) => days === null ? text : h('span', 'jb-dd' + (days >= 0 && days <= 3 ? ' jb-soon' : ''), text);
+const fit = (n) => { if (n == null) return ''; const e = h('span', 'jb-fit', String(n)); e.style.setProperty('--n', n); return e; };
+const md = (iso) => Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8)) + '일';
+const now = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const short = (iso) => Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8));
+const postedText = (p) => {
+  if (!p.posted) return short(p.sent) + ' 이전';
+  const n = Math.round((Date.parse(now()) - Date.parse(p.posted)) / 864e5);
+  return short(p.posted) + (n <= 0 ? ' (오늘)' : ' (' + n + '일 전)');
+};
+const ddayText = (n) => n === 0 ? 'D-day' : 'D-' + n;
+const color = 'var(--jb-ac)';
+
+dash.draw('key1', (el) => { el.style.background = color; });
+dash.draw('k', (el) => { const r = rowsOf('kpi'); el.textContent = r ? r[0][el.dataset.field] : '—'; });
+dash.draw('b', (el) => { const r = rowsOf('base'); el.textContent = r ? r[0][el.dataset.field] : '—'; });
+dash.draw('asof', (el) => { const r = rowsOf('kpi'); el.textContent = r && r[0].asof ? short(r[0].asof) : '—'; });
+dash.draw('calendar', (el) => {
+  const rows = rowsOf('open'); if (!rows) { el.replaceChildren(failed('open')); return; }
+  const today = now(), picked = dash.params().day, start = new Date(Date.parse(today));
+  start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7);
+  const byDay = d3.group(rows, (p) => p.deadline), cells = ['월', '화', '수', '목', '금', '토', '일'].map((d) => h('div', 'jb-dow', d));
+  for (let i = 0; i < 35; i += 1) {
+    const iso = new Date(start.getTime() + i * 864e5).toISOString().slice(0, 10), list = byDay.get(iso) || [];
+    const mine = list.filter((p) => p.reaction === '관심'), rest = list.length - mine.length;
+    const cell = h('button', 'jb-day' + (iso < today ? ' is-past' : '') + (iso === today ? ' is-today' : ''), h('span', '', i === 0 || iso.endsWith('-01') ? Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8)) : String(Number(iso.slice(8)))));
+    const shown = [...mine, ...list.filter((p) => p.reaction !== '관심')].slice(0, list.length > 3 ? 2 : 3);
+    for (const p of shown) { const c = h('span', 'jb-chip' + (p.reaction === '관심' ? '' : ' is-other'), p.company); if (p.reaction === '관심') c.style.background = color; cell.append(c); }
+    if (list.length > shown.length) cell.append(h('span', 'jb-more', '+' + (list.length - shown.length)));
+    cell.type = 'button'; cell.disabled = !list.length; cell.setAttribute('aria-pressed', String(picked === iso));
+    cell.setAttribute('aria-label', md(iso) + ', 관심 공고 ' + mine.length + '건, 그 밖 ' + rest + '건 마감');
+    cell.onclick = () => dash.setParams({day: picked === iso ? '' : iso, list: ''});
+    cells.push(cell);
+  }
+  el.replaceChildren(...cells);
+});
+const undatedOn = () => dash.params().list === 'undated';
+dash.draw('undatedCount', (el) => { const r = rowsOf('undated'); el.textContent = r ? r.length : ''; });
+document.querySelectorAll('.jb [data-list]').forEach((b) => b.addEventListener('click', () => dash.setParams({list: b.dataset.list, day: ''})));
+dash.onData(() => document.querySelectorAll('.jb [data-list]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.list === (dash.params().list || '')))));
+dash.draw('dayTitle', (el) => { const d = dash.params().day; el.textContent = undatedOn() ? '마감일 없는 공고' : d ? md(d) + ' 마감' : '7일 안에 마감'; });
+dash.draw('dayHelp', (el) => { el.textContent = undatedOn() ? '최근에 올라온 순서예요. ‘이전’은 등록일을 몰라서 슬랙으로 받은 날을 쓴 거예요.' : '캘린더에서 날짜를 누르면 그날 마감되는 공고만 보여요.'; });
+const postingItems = (list, withPosted) => list.length ? list.map((p) => {
+  const text = h('span', '', link(p)); if (p.reaction === '관심') text.prepend('★ ');
+  return h('li', '', dday(p.days, ddayText(p.days)), h('span', '', text, ...(withPosted ? [h('br'), h('span', 'jb-sub', '등록 ' + postedText(p))] : [])));
+}) : [h('li', '', h('span', '', ''), '마감되는 공고가 없어요.')];
+dash.draw('dayList', (el) => {
+  const id = undatedOn() ? 'undated' : 'open', rows = rowsOf(id), day = dash.params().day; if (!rows) { el.replaceChildren(failed(id)); return; }
+  if (id === 'undated') {
+    el.replaceChildren(...rows.map((p) => { const text = h('span', '', link(p)); if (p.reaction === '관심') text.prepend('★ '); return h('li', 'jb-wide', h('span', 'jb-nw', postedText(p)), h('span', '', text, h('br'), h('span', 'jb-sub', p.deadline_note))); }));
+    return;
+  }
+  el.replaceChildren(...postingItems(rows.filter((p) => day ? p.deadline === day : p.days <= 7), true));
+});
+dash.draw('soonList', (el) => { const rows = rowsOf('open'); el.replaceChildren(...(rows ? postingItems(rows.slice(0, 7)) : [failed('open')])); });
+const tr = (key, ...cells) => { const r = h('tr', '', ...cells.map(([cls, v]) => h('td', cls, v == null ? '' : v))); r.dataset.key = key; return r; };
+const none = (n, text) => { const td = h('td', '', text); td.colSpan = n; return h('tr', '', td); };
+dash.draw('interestRows', (el) => {
+  const rows = rowsOf('interestList'); if (!rows) { el.replaceChildren(none(4, failed('interestList') || '')); return; }
+  el.replaceChildren(...(rows.length ? rows.map((p) => tr(p.id, ['jb-nw', dday(p.days, p.dday)], ['jb-name', link(p)], ['jb-nw', postedText(p)], ['jb-nw', fit(p.fit)])) : [none(4, '슬랙에서 👀나 ⭐를 단 공고가 여기 모여요.')]));
+});
+dash.draw('missedRows', (el) => {
+  const rows = rowsOf('missedList'); if (!rows) { el.replaceChildren(none(4, failed('missedList') || '')); return; }
+  el.replaceChildren(...(rows.length ? rows.map((p) => tr(p.id, ['jb-nw', dday(p.days, p.dday)], ['jb-name', link(p)], ['jb-nw', postedText(p)], ['jb-nw', fit(p.fit)])) : [none(4, '놓친 공고가 없어요.')]));
+});
+const taste = (dim) => (el) => {
+  const rows = rowsOf('taste'); if (!rows) { el.replaceChildren(failed('taste')); return; }
+  el.replaceChildren(...rows.filter((r) => r.dim === dim).map((r) => {
+    const dots = h('span', 'jb-dots');
+    for (let i = 0; i < r.like + r.dislike; i += 1) { const d = h('i', ''); if (i < r.like) d.style.background = color; else d.style.border = '2px solid var(--color-fg-muted)'; dots.append(d); }
+    dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', '관심 ' + r.like + '건, 관심 없음 ' + r.dislike + '건');
+    return h('div', '', h('span', '', r.name), dots);
+  }));
+};
+dash.draw('tasteJob', taste('job'));
+dash.draw('tasteIndustry', taste('industry'));
+
+const picker = (name, col, all) => (sel) => {
+  const rows = rowsOf('postings') || [];
+  sel.replaceChildren(new Option(all, ''), ...d3.rollups(rows, (v) => v.length, (p) => p[col]).sort((a, b) => b[1] - a[1]).map(([v, n]) => new Option(v + ' (' + n + ')', v)));
+  sel.value = dash.params()[name] || '';
+  sel.onchange = () => dash.setParams({[name]: sel.value, skill: ''});
+};
+dash.draw('fIndustry', picker('industry', 'industry', '산업 전체'));
+dash.draw('fJob', picker('job', 'job', '직군 전체'));
+dash.draw('fBy', (sel) => { sel.replaceChildren(new Option('직군별', 'job'), new Option('산업별', 'industry')); sel.value = dash.params().by || 'job'; sel.onchange = () => dash.setParams({by: sel.value}); });
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({industry: '', job: '', skill: ''})));
+
+dash.draw('skillBars', (el) => {
+  const rows = rowsOf('skillRank'), picked = dash.params().skill; if (!rows) { el.replaceChildren(failed('skillRank')); return; }
+  const focus = el.contains(document.activeElement) ? document.activeElement.dataset.skill : null;
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  el.replaceChildren(...(rows.length ? rows.map((r) => {
+    const track = h('span', 'jb-track');
+    for (const [n, op] of [[r.need, 1], [r.plus, 0.4]]) if (n) { const b = h('i', ''); b.style.width = 100 * n / max + '%'; b.style.background = color; b.style.opacity = op; track.append(b); }
+    const b = h('button', 'jb-bar', h('span', '', r.skill, r.weak ? h('span', 'jb-gap', ' △') : null), track, h('span', 'jb-num', r.share + '% (' + r.count + '건)'));
+    b.type = 'button'; b.dataset.skill = r.skill; b.setAttribute('aria-pressed', String(picked === r.skill));
+    b.setAttribute('aria-label', r.skill + ' ' + r.share + '%, 필요 요건·업무 ' + r.need + '건, 우대사항에만 ' + r.plus + '건');
+    b.onclick = () => dash.setParams({skill: picked === r.skill ? '' : r.skill});
+    return b;
+  }) : ['이 조건에는 요건을 읽을 수 있었던 공고가 없어요.']));
+  if (focus) for (const b of el.children) if (b.dataset?.skill === focus) b.focus();
+});
+dash.onData(() => document.querySelectorAll('.jb [data-weak]').forEach((e) => { e.hidden = !(rowsOf('skills') || []).some((r) => r.weak); }));
+dash.draw('matchTitle', (el) => { const p = dash.params(); el.textContent = [p.industry, p.job, p.skill && "'" + p.skill + "' 언급한"].filter(Boolean).join(' · ') || '전체'; });
+dash.draw('matchRows', (el) => {
+  const rows = rowsOf('matches'); if (!rows) { el.replaceChildren(none(4, failed('matches') || '')); return; }
+  el.replaceChildren(...(rows.length ? rows.map((p) => tr(p.id, ['jb-name', link(p)], ['', p.industry], ['', p.job], ['jb-nw', postedText(p)])) : [none(4, '조건에 맞는 공고가 없어요.')]));
+});
+dash.draw('matchCount', (el) => { const r = rowsOf('matches'); el.textContent = r ? r.length : '—'; });
+dash.draw('topSkills', (el) => {
+  const rows = rowsOf('overall'); if (!rows) { el.replaceChildren(failed('overall')); return; }
+  el.replaceChildren(...rows.slice(0, 6).map((r) => {
+    const track = h('span', 'jb-track'), bar = h('i', ''); bar.style.width = r.share + '%'; bar.style.background = color; track.append(bar);
+    const b = h('button', 'jb-bar', h('span', '', r.skill), track, h('span', 'jb-num', r.share + '%'));
+    b.type = 'button'; b.onclick = () => { dash.setParams({industry: '', job: '', skill: r.skill}); go('skills'); };
+    return b;
+  }));
+});
+dash.draw('groups', (el) => {
+  const rows = rowsOf('groupTop'); if (!rows) { el.replaceChildren(failed('groupTop')); return; }
+  el.replaceChildren(...d3.groups(rows.filter((r) => !r.few), (r) => r.name).map(([name, list]) => {
+    const card = h('div', 'jb-card jb-group', h('h3', '', name, h('span', 'jb-gap', ' ' + list[0].n + '건')));
+    for (const r of list) {
+      const track = h('span', 'jb-rail'), bar = h('i', ''); bar.style.width = r.share + '%'; bar.style.background = r.above ? color : 'var(--cds-chart-muted)'; track.append(bar);
+      card.append(h('div', r.above ? 'jb-strong' : '', h('span', '', r.skill), track, h('span', 'jb-num', r.share + '%')));
+    }
+    return card;
+  }));
+});
+dash.draw('fewNote', (el) => { const few = [...new Map((rowsOf('groupTop') || []).filter((r) => r.few).map((r) => [r.name, r.n]))]; el.textContent = few.length ? '요건을 읽은 공고가 5건이 안 돼서 뺐어요: ' + few.map(([k, n]) => k + ' ' + n + '건').join(', ') : ''; });
+
+function go(name, link = true) {
+  const pages = [...document.querySelectorAll('.jb [data-page]')];
+  if (!pages.some((p) => p.id === name)) return;
+  pages.forEach((p) => { p.hidden = p.id !== name; });
+  document.querySelectorAll('.jb-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.go === name)));
+  if (link) dash.setLink(name);
+}
+document.querySelectorAll('.jb [data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+go(location.hash.slice(1), false);
+window.addEventListener('beforeprint', () => document.querySelectorAll('.jb [data-page]').forEach((p) => { p.hidden = false; }));
+window.addEventListener('afterprint', () => document.querySelectorAll('.jb-tab[aria-selected=true]').forEach((t) => go(t.dataset.go, false)));
+</script>
