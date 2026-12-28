@@ -68,6 +68,27 @@ class InspectTest(unittest.TestCase):
         self.assertIn("늦은 발송 (09:40)", self.inspect(late, card(28, 1))["issues"])
 
 
+class AddedTest(unittest.TestCase):
+    def added(self, day, *names):
+        message = card(day, 9, None, *names)
+        message["blocks"][0]["block_id"] = collect.ADDED_BLOCK
+        return message
+
+    def test_added_posting_is_not_a_recommendation(self):
+        messages = [header(28, 1), card(28, 1), self.added(28, "star")]
+        row = check.inspect_day(DAY, messages, labeled(*messages))
+        self.assertEqual((row["status"], row["cards"]), ("ok", 1))
+        self.assertEqual(len(collect.update_postings([], messages)), 1)
+        self.assertEqual(collect.update_reactions([], messages, ""), [])
+
+    def test_recent_added(self):
+        now = datetime(2027, 1, 20, tzinfo=KST)
+        old, cancelled, new = self.added(20), self.added(21, "x"), self.added(28)
+        rows = collect.recent_added([header(28, 1), card(28, 1), old, cancelled, new], now)
+        self.assertEqual([(row["msg_ts"], row["removed"]) for row in rows],
+                         [(cancelled["ts"], True), (new["ts"], False)])
+
+
 class AlertTest(unittest.TestCase):
     def test_rearm_schedules_before_deleting_and_keeps_other_messages(self):
         calls = []

@@ -9,7 +9,7 @@ import sqlite3
 import sys
 from datetime import date, timedelta
 
-from collect import DAY_TITLE, update_days, update_postings, update_reactions
+from collect import DAY_TITLE, parse_added, update_days, update_postings, update_reactions
 from slack_api import fetch_pages
 
 MAX_ROWS = 50
@@ -22,12 +22,13 @@ CREATE TABLE postings (
     title          TEXT,     -- 직무 이름
     source         TEXT,     -- 채용 사이트: 사람인, 링커리어, 잡코리아, 원티드, 캐치
     url            TEXT,
-    sent_date      TEXT,     -- 처음 보낸 날 YYYY-MM-DD (한국 시간)
+    sent_date      TEXT,     -- 처음 보내거나 추가한 날 YYYY-MM-DD (한국 시간)
     fit_score      INTEGER,  -- 적합도 1~5. 12월 22일 전 공고는 대부분 NULL
     fit_reason     TEXT,     -- 적합도를 그렇게 매긴 이유
     deadline_text  TEXT,     -- 보낸 날의 마감 표시. D-숫자는 보낸 날 기준이라 지금과 다름
     deadline_date  TEXT,     -- 마감일 YYYY-MM-DD. 상시 채용이거나 날짜를 모르면 NULL
-    condition_text TEXT      -- 지역, 경력, 고용 형태, 산업. 비어 있을 수 있음
+    condition_text TEXT,     -- 지역, 경력, 고용 형태, 산업. 비어 있을 수 있음
+    added          INTEGER   -- 1이면 사용자가 직접 추가한 공고, 0이면 봇이 추천만 한 공고
 );
 CREATE TABLE reactions (     -- 사용자가 지금 달아 둔 반응
     posting_id TEXT,
@@ -62,11 +63,15 @@ def deadline_date(text: str, sent_date: str) -> str | None:
 
 
 def fetch_postings() -> list[dict]:
-    """채널 메시지와 날짜별 공고 스레드를 읽는다. 질의응답 같은 다른 스레드에는 공고가 없어 건너뛴다."""
+    """채널 메시지와 날짜별 공고 스레드를 읽는다. 봇을 언급한 스레드도 읽는다.
+
+    사용자가 직접 추가한 공고 카드는 봇을 언급한 메시지의 스레드에 있다.
+    """
     messages = []
     for message in fetch_pages("conversations.history"):
         messages.append(message)
-        if message.get("reply_count") and DAY_TITLE.match(message.get("text", "")):
+        text = message.get("text", "")
+        if message.get("reply_count") and (DAY_TITLE.match(text) or "<@" in text):
             messages += fetch_pages("conversations.replies", ts=message["ts"])[1:]
     return messages
 
@@ -75,7 +80,11 @@ def build_database(messages: list[dict]) -> sqlite3.Connection:
     messages = sorted(messages, key=lambda message: float(message["ts"]))
     db = sqlite3.connect(":memory:")
     db.executescript(SCHEMA)
-    for row in update_postings([], messages):
+    postings = {row["posting_id"]: {**row, "added": 0} for row in update_postings([], messages)}
+    for row in filter(None, map(parse_added, messages)):
+        if not row["removed"]:
+            postings.setdefault(row["posting_id"], row)["added"] = 1
+    for row in postings.values():
         sent_date = row["first_sent_at"][:10]
         values = {**row, "sent_date": sent_date, "fit_score": row["fit_score"] or None,
                   "deadline_date": deadline_date(row["deadline_text"], sent_date)}

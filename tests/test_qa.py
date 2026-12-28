@@ -1,12 +1,15 @@
 import io
+import json
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_bot import card, header, ts  # noqa: E402
 
+import collect  # noqa: E402
 import qa_data  # noqa: E402
 import qa_reply  # noqa: E402
 
@@ -48,6 +51,69 @@ class DataTest(unittest.TestCase):
         with mock.patch.object(qa_data, "fetch_pages", side_effect=[[other, day], [day, card(28, 1)]]) as fetch:
             self.assertEqual(qa_data.fetch_postings(), [other, day, card(28, 1)])
         self.assertEqual(fetch.call_args.kwargs, {"ts": day["ts"]})
+
+    def test_mention_threads_are_read_for_added_postings(self):
+        mention = {"ts": ts(28, 58), "text": "<@B> 추가해줘", "reply_count": 1}
+        with mock.patch.object(qa_data, "fetch_pages", side_effect=[[mention], [mention, card(28, 1)]]):
+            self.assertEqual(len(qa_data.fetch_postings()), 2)
+
+
+class AddTest(unittest.TestCase):
+    TODAY = date(2026, 12, 28)
+    POSTING = {"company": "가나 & 다", "title": "<사업> 기획", "url": "https://a.kr/jobs/2026", "deadline": "2027-01-09"}
+
+    def message(self, *names, **changes):
+        made = qa_reply.added_card({**self.POSTING, **changes}, self.TODAY)
+        return {**made, "ts": ts(28, 58), "reactions": [{"name": name, "users": ["U"]} for name in names]}
+
+    def query(self, messages, sql):
+        db = qa_data.build_database(messages)
+        self.addCleanup(db.close)
+        return qa_data.run_query(db, sql)
+
+    def test_card_can_be_read_back(self):
+        result = self.query([self.message()], "SELECT company, title, url, deadline_date, added FROM postings")
+        self.assertEqual(result.split("\n")[1], "가나 & 다 | <사업> 기획 | https://a.kr/jobs/2026 | 2027-01-09 | 1")
+
+    def test_removed_posting_is_not_shown(self):
+        self.assertIn("결과 없음", self.query([self.message("x")], "SELECT * FROM postings"))
+
+    def test_same_number_on_unknown_sites_is_another_posting(self):
+        messages = [self.message(), self.message(url="https://b.kr/jobs/2026")]
+        self.assertIn("\n2", self.query(messages, "SELECT COUNT(*) FROM postings"))
+
+    def test_recommended_posting_is_only_marked(self):
+        messages = [card(28, 1, 5), self.message(url="https://m.saramin.co.kr/view?rec_idx=28001&ref=7")]
+        self.assertEqual(self.query(messages, "SELECT company, fit_score, added FROM postings").split("\n")[1:],
+                         ["회사28-1 | 5 | 1"])
+
+    def test_clean_url(self):
+        for url, expected in {
+            "<https://m.saramin.co.kr/job-search/view?rec_idx=55&amp;t_ref=9|공고>":
+                "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55",
+            "https://www.jobkorea.co.kr/Recruit/GI_Read/123?Oem_Code=C1": "https://www.jobkorea.co.kr/Recruit/GI_Read/123",
+            "https://a.kr/job?id=3&utm_source=x#top": "https://a.kr/job?id=3",
+        }.items():
+            self.assertEqual(qa_reply.clean_url(url), expected)
+
+    def test_wrong_values_are_refused(self):
+        for changes in ({"url": "javascript:alert(1)"}, {"deadline": "1/9"}, {"deadline": "2026-12-27"}, {"title": " "}):
+            self.assertRaises(SystemExit, qa_reply.added_card, {**self.POSTING, **changes}, self.TODAY)
+
+    def test_deadline_label(self):
+        for deadline, expected in {"2026-12-28": "2026-12-28 (D-DAY)", "2027-01-09": "2027-01-09 (D-12)",
+                                   "상시": "상시"}.items():
+            self.assertEqual(qa_reply.deadline_label(deadline, self.TODAY), expected)
+
+    def test_first_card_replaces_waiting_message_and_others_follow(self):
+        postings = [{**self.POSTING, "deadline": "상시"}] * 2
+        with mock.patch.object(qa_reply, "call") as call, mock.patch("builtins.print"), \
+                mock.patch("sys.stdin", io.StringIO(json.dumps(postings))):
+            qa_reply.main(["add", "C", "9", "8"])
+        self.assertEqual([item.args[0] for item in call.call_args_list], ["chat.update", "chat.postMessage"])
+        self.assertEqual(call.call_args_list[0].args[1]["ts"], "9")
+        self.assertEqual(call.call_args_list[1].args[1]["thread_ts"], "8")
+        self.assertTrue(all(collect.is_added(item.args[1]) for item in call.call_args_list))
 
 
 class ReplyTest(unittest.TestCase):
