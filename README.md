@@ -12,6 +12,8 @@ flowchart LR
     D --> E[(runs.csv<br>실행 기록)]
     D -->|문제 있음| F[슬랙 알림]
     B -->|👀 ⭐ ✅ 반응| A
+    A --> K[canvas.py<br>관심 공고 캘린더, 지원현황]
+    K -->|제출 체크| A
     G[@apply-bot 질문, 공고 링크] --> H[Claude 예약 작업<br>SQL로 조회해 답변, 공고 추가]
     B --> H
     C --> I[dashboard/build.py<br>역량과 마감일 정리]
@@ -38,6 +40,10 @@ flowchart LR
 ## 직접 찾은 공고 추가
 
 봇이 추천하지 않은 공고는 슬랙에서 `@apply-bot <공고 링크>`로 추가한다. 회사, 직무, 마감일을 읽어 카드로 저장하고, 다음 아침에 적합도를 매겨 관심 공고 캘린더에 넣는다. 추천 성능을 재는 데이터에는 넣지 않는다. 자세한 내용은 [질의응답 문서](docs/qa-bot.md#직접-찾은-공고-추가)에 있다.
+
+## 제출한 공고 관리
+
+관심 공고 캘린더에서 제출한 공고의 네모 칸을 체크하면, 다음 날 아침 목록에서 빠지고 같은 캔버스 맨 아래의 지원현황 표로 옮겨진다. 표에는 옮긴 날, 마감일, 진행 상태, 메모가 있고, 진행 상태와 메모는 직접 고쳐도 그대로 남는다. 원리는 [운영 문서](docs/operations.md#제출한-공고를-옮기는-방법)에 있다.
 
 ## 대시보드
 
@@ -118,7 +124,7 @@ python3 -m unittest discover -s tests     # 테스트
 node --test tests/*.mjs                   # 슬랙 중계 테스트 (Node.js 필요)
 ```
 
-`collect.py`, `check.py`, `make_public.py`는 슬랙 설정이나 비공개 원본이 있어야 실행된다. 설정은 [운영 문서](docs/operations.md#설정)에 있다.
+`collect.py`, `check.py`, `canvas.py`, `make_public.py`는 슬랙 설정이나 비공개 원본이 있어야 실행된다. 설정은 [운영 문서](docs/operations.md#설정)에 있다.
 
 ## 한계
 
